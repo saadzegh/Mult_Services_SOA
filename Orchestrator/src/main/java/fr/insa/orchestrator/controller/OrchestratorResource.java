@@ -11,18 +11,21 @@ import fr.insa.orchestrator.model.Order;
 import fr.insa.orchestrator.model.OrderItem;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @RestController
 @RequestMapping("/orchestrator")
 public class OrchestratorResource {
 
-    private RestTemplate restTemplate = new RestTemplate();
+    //private RestTemplate restTemplate = new RestTemplate();
+	@Autowired
+	private RestTemplate restTemplate;
 
     // Vérifier l'existence d'un client
     @GetMapping("/customer/{id}")
     public String checkCustomer(@PathVariable int id) {
 
-        String url = "http://localhost:8080/customers/" + id;
+        String url = "http://customer-service/customers/" + id;
 
         String response =
             restTemplate.getForObject(url, String.class);
@@ -44,7 +47,7 @@ public class OrchestratorResource {
             return false;
         }
 
-        String url = "http://localhost:8081/products/"
+        String url = "http://inventory-service/products/"
                      + id + "/stock?quantity=" + quantity;
 
         Boolean available =
@@ -59,7 +62,7 @@ public class OrchestratorResource {
 	    for (OrderItem item : reserved) {
 	
 	        String releaseUrl =
-	            "http://localhost:8081/products/"
+	            "http://inventory-service/products/"
 	            + item.getProductId()
 	            + "/release?quantity="
 	            + item.getQuantity();
@@ -108,7 +111,7 @@ public class OrchestratorResource {
 	        // 2. Vérifier l'existence du client
 	
 	        String customerUrl =
-	            "http://localhost:8080/customers/"
+	            "http://customer-service/customers/"
 	            + order.getCustomerId();
 	
 	        Customer customer = restTemplate.getForObject(
@@ -122,7 +125,7 @@ public class OrchestratorResource {
 	
 	        // 3. Vérifier si la commande existe déjà
 	
-	        String orderUrl = "http://localhost:8082/orders";
+	        String orderUrl = "http://order-service/orders";
 	
 	        Order existing = restTemplate.getForObject(
 	            orderUrl + "/" + order.getId(),
@@ -140,7 +143,7 @@ public class OrchestratorResource {
 	        for (OrderItem item : order.getItems()) {
 	
 	            String stockUrl =
-	                "http://localhost:8081/products/"
+	                "http://inventory-service/products/"
 	                + item.getProductId()
 	                + "/stock?quantity="
 	                + item.getQuantity();
@@ -180,7 +183,7 @@ public class OrchestratorResource {
 	        for (OrderItem item : order.getItems()) {
 	
 	            String reserveUrl =
-	                "http://localhost:8081/products/"
+	                "http://inventory-service/products/"
 	                + item.getProductId()
 	                + "/reserve?quantity="
 	                + item.getQuantity();

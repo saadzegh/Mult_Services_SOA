@@ -24,9 +24,7 @@ public class OrderRessource {
             new OrderItem(2, 1)
         );
 
-        List<OrderItem> items2 = Arrays.asList(
-            new OrderItem(3, 5)
-        );
+        List<OrderItem> items2 = Arrays.asList(new OrderItem(3, 5));
 
         orders.add(new Order(101, 1, items1, "PENDING"));
         orders.add(new Order(102, 2, items2, "PENDING"));
